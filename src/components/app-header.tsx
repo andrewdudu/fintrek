@@ -22,8 +22,7 @@ export function AppHeader({ ...props }: React.ComponentProps<'header'>) {
     navigate({ to: '/login' })
   }
 
-
-  console.log("AppHeader session:", session?.user.image);
+  console.log("AppHeader session:", session, isPending, error);
 
   return (
     <header
@@ -33,7 +32,7 @@ export function AppHeader({ ...props }: React.ComponentProps<'header'>) {
       {/* left section */}
       {/* handle overflow to triple dot */}
       <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm leading-tight max-w-xs overflow-hidden">
-        <DropdownMenu>
+        {!isPending &&<DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="flex items-center gap-2 px-2 py-1.5">
               <Avatar className="h-8 w-8 rounded-full">
@@ -60,7 +59,7 @@ export function AppHeader({ ...props }: React.ComponentProps<'header'>) {
               Log out
             </DropdownMenuItem>
           </DropdownMenuContent>
-        </DropdownMenu>
+        </DropdownMenu>}
       </div>
       {/* right section */}
       <div className="ml-auto flex gap-2">

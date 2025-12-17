@@ -1,6 +1,7 @@
 import { useForm } from '@tanstack/react-form'
 import z from 'zod'
 import { preview } from 'vite'
+import { Link } from '@tanstack/react-router'
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -45,32 +46,34 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
     },
     validators: {
       onChange: formSchema,
-      onSubmitAsync: async ({ value }) => {
-        const { fullName, email, password } = value
-        const { data, error } = await authClient.signUp.email({
-          name: fullName,
-          email,
-          password,
-        });
+    },
+    onSubmit: async ({ value, formApi }) => {
+      const { fullName, email, password } = value
+      const { data, error } = await authClient.signUp.email({
+        name: fullName,
+        email,
+        password,
+      });
 
-        if (error) {
-          console.log('Signup error code:', error.code);
-          if (error.code == 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') {
-            // show zod error on email field
-            console.log('Setting form error for email field');
-            return {
+      if (error) {
+        console.log('Signup error code:', error.code);
+        if (error.code == 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL') {
+          // show zod error on email field
+          console.log('Setting form error for email field');
+          formApi.setErrorMap({
+            onSubmit: {
               fields: {
-                email: ['test'],
-                fullName: 'test',
-                password: 'abcd',
-              },
+                email: [
+                  {message: 'An account with this email already exists. Please use another email.'},
+                ],
+              }
             }
-          }
+          });
         }
+      }
 
-        console.log('Sign up successful:', data);
-        return null;
-      },
+      console.log('Sign up successful:', data);
+      return null;
     },
   });
 
@@ -129,9 +132,9 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                     placeholder="me@example.com"
                     required
                   />
-                  <FieldError errors={field.state.meta.errors}>
-                    {!field.state.meta.isValid && field.state.meta.errors.join(', ')}
-                  </FieldError>
+                  {isInvalid && (
+                    <FieldError errors={field.state.meta.errors} />
+                  )}
                   <FieldDescription>
                     We&apos;ll use this to contact you. We will not share your email
                     with anyone else.
@@ -150,9 +153,9 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                   <FieldDescription>
                     Must be at least 8 characters long.
                   </FieldDescription>
-                  <FieldError errors={field.state.meta.errors}>
-                    {!field.state.meta.isValid && field.state.meta.errors.join(', ')}
-                  </FieldError>
+                  {isInvalid && (
+                    <FieldError errors={field.state.meta.errors} />
+                  )}
                 </Field>
               }}
             />
@@ -180,7 +183,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                   Sign up with Google
                 </Button>
                 <FieldDescription className="px-6 text-center">
-                  Already have an account? <a href="#">Sign in</a>
+                  Already have an account? <Link to="/login">Sign in</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

@@ -6,6 +6,7 @@ export const authMiddleware = createMiddleware().server(
     async ({ next, request }) => {
         const session = await auth.api.getSession({ headers: request.headers })
 
+        console.log("Auth Middleware - Session:", session)
         if (!session) {
             throw redirect({ to: "/login" })
         }
